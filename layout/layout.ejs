@@ -22,5 +22,77 @@
         <%- partial('_partial/shares') %>
       </div>
     </div>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    (function() {
+      var lightVars = {
+        background: '#ffffff',
+        primaryColor: '#3f70b5',
+        secondaryColor: '#f6f8fa',
+        tertiaryColor: '#eeeeee',
+        primaryTextColor: '#24292e',
+        secondaryTextColor: '#8e8e8e',
+        lineColor: '#dfe2e5',
+        fontSize: '14px',
+      };
+
+      var darkVars = {
+        background: '#1E232D',
+        primaryColor: '#8ab5e6',
+        secondaryColor: '#2E3440',
+        tertiaryColor: '#313744',
+        primaryTextColor: '#eceff4',
+        secondaryTextColor: '#8e8e8e',
+        lineColor: '#4c566a',
+        fontSize: '14px',
+      };
+
+      var __mermaidSrc = [];
+
+      function saveMermaidSrc() {
+        __mermaidSrc = [];
+        document.querySelectorAll('.mermaid').forEach(function(el) {
+          __mermaidSrc.push(el.textContent);
+        });
+      }
+
+      function restoreMermaidSrc() {
+        document.querySelectorAll('.mermaid').forEach(function(el, i) {
+          if (__mermaidSrc[i]) el.textContent = __mermaidSrc[i];
+          el.removeAttribute('data-processed');
+        });
+      }
+
+      var __rendering = false;
+
+      function renderMermaid() {
+        if (typeof mermaid === 'undefined' || __rendering) return;
+        __rendering = true;
+        var mode = document.documentElement.getAttribute('color-mode') || 'light';
+        mermaid.initialize({
+          theme: 'base',
+          themeVariables: mode === 'dark' ? darkVars : lightVars,
+          sequence: { showSequenceNumbers: false },
+          flowchart: { useMaxWidth: true },
+        });
+        restoreMermaidSrc();
+        mermaid.run({ querySelector: '.mermaid' }).then(function() {
+          saveMermaidSrc();
+          __rendering = false;
+        }).catch(function() {
+          __rendering = false;
+        });
+      }
+
+      saveMermaidSrc();
+      renderMermaid();
+
+      var orig = window.applyThemeMode;
+      window.applyThemeMode = function(mode, persist) {
+        if (orig) orig(mode, persist);
+        setTimeout(renderMermaid, 60);
+      };
+    })();
+  </script>
   </body>
 </html>

@@ -24,6 +24,7 @@
 
   var profilePath = homeProfile.path || theme.avatar.path || '/about/';
   var profilePhoto = homeProfile.photo || theme.avatar.author_photo;
+  var profilePhotoBase = profilePhoto && profilePhoto.replace(/\.(png|jpe?g)$/i, '');
   var profileName = homeProfile.name || config.title;
   var profileGreeting = homeProfile.greeting || "Welcome, this is Jeb's blog";
   var profileDescription = homeProfile.description || config.description;
@@ -52,7 +53,13 @@
       <a class="home-profile-link" href="<%- url_for(profilePath) %>">About me 👉</a>
     </div>
     <a class="home-profile-avatar" href="<%- url_for(profilePath) %>" aria-label="About">
-      <img no-lazy src="<%- profilePhoto %>" alt="<%- config.author %> avatar" width="460" height="460" decoding="async" fetchpriority="high">
+      <picture>
+        <% if (profilePhotoBase) { %>
+          <source srcset="<%- profilePhotoBase %>.avif" type="image/avif">
+          <source srcset="<%- profilePhotoBase %>.webp" type="image/webp">
+        <% } %>
+        <img no-lazy src="<%- profilePhoto %>" alt="<%- config.author %> avatar" width="460" height="460" decoding="async" fetchpriority="high">
+      </picture>
     </a>
   </section>
 
