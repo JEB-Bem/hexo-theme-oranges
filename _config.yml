@@ -158,13 +158,11 @@ friends:
     avatar: https://stelclementine.com/_astro/avatar.D8--_MBf_Z17G0OJ.webp
     site: https://stelclementine.com/
     description: Designed an interesting blog theme.
-
   -
     name: Paul Krzyzanowski
     avatar: https://pk.org/assets/images/about/paul-peripheral.jpg
     site: https://pk.org/
     description: Kalaallit Nunaat tuniniarneqanngilaq.
-
 
 # 长期未活跃的友链
 inactive_friends:
@@ -177,6 +175,11 @@ inactive_friends:
     avatar: https://hexo.theme.oranges.zcheng.site/images/avatar.png
     site: https://hexo.theme.oranges.zcheng.site/
     description:
+  -
+    name: CMACH_SOCKET'S BLOG
+    avatar: https://cmach.qzz.io/upload/1ab9bc78-c096-4f82-a147-923e2583b6d8.png?width=1600
+    site: https://cmach.qzz.io/
+    description: 等效35mm啊单单,不够广阔也不够紧凑，就像我艰难的人生
 
 # 页脚信息
 footer:
