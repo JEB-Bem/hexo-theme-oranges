@@ -158,10 +158,6 @@
   margin: 0.67em 0;
 }
 
-.markdown-body img {
-  border-style: none;
-}
-
 .markdown-body code,
 .markdown-body kbd,
 .markdown-body pre {
@@ -759,28 +755,6 @@
 
   .markdown-body table thead th {
     font-size: 1em;
-  }
-}
-
-.markdown-body img {
-  max-width: 90%;
-  display: block;
-  margin: 0 auto;
-  box-sizing: content-box;
-  background-color: #fff;
-}
-
-.markdown-body img[align="right"] {
-  padding-left: 20px;
-}
-
-.markdown-body img[align="left"] {
-  padding-right: 20px;
-}
-
-@media (max-width: 768px) {
-  .markdown-body img {
-    max-width: 100%;
   }
 }
 
