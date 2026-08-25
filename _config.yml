@@ -163,6 +163,11 @@ friends:
     avatar: https://pk.org/assets/images/about/paul-peripheral.jpg
     site: https://pk.org/
     description: Kalaallit Nunaat tuniniarneqanngilaq.
+  -
+    name: Adam Chalmers
+    avatar: https://avatars.githubusercontent.com/u/5407457?v=4
+    site: https://blog.adamchalmers.com/
+    description: Blogging, generally about Rust
 
 # 长期未活跃的友链
 inactive_friends:
@@ -172,13 +177,13 @@ inactive_friends:
   # description: 网站简介
   -
     name: Oranges
-    avatar: https://hexo.theme.oranges.zcheng.site/images/avatar.png
-    site: https://hexo.theme.oranges.zcheng.site/
+    # avatar: https://hexo.theme.oranges.zcheng.site/images/avatar.png
+    # site: https://hexo.theme.oranges.zcheng.site/
     description:
   -
     name: CMACH_SOCKET'S BLOG
-    avatar: https://cmach.qzz.io/upload/1ab9bc78-c096-4f82-a147-923e2583b6d8.png?width=1600
-    site: https://cmach.qzz.io/
+    # avatar: https://cmach.qzz.io/upload/1ab9bc78-c096-4f82-a147-923e2583b6d8.png?width=1600
+    # site: https://cmach.qzz.io/
     description: 等效35mm啊单单,不够广阔也不够紧凑，就像我艰难的人生
 
 # 页脚信息
@@ -230,7 +235,7 @@ footer:
       name: Create Common License BY-NC-ND 4.0
       path: https://creativecommons.org/licenses/by-nc-nd/4.0/
     -
-      name: Themed by Oranges | Powered by Hexo
+      name: Based on Oranges | Powered by Hexo
       path: https://github.com/zchengsite/hexo-theme-oranges
 
   # 浏览量统计
