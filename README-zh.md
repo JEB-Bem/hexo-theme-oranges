@@ -479,6 +479,23 @@ lazyload:
 </details>
 
 <details>
+  <summary><b>中文首行缩进 (text indent)</b> (click to show)</summary>
+
+  主题默认不对正文段落做首行缩进。如需启用中文两字符缩进，在文章（或页面）的 front-matter 中添加：
+
+  ```markdown
+  ---
+  title: Hello World
+  date: 2020-03-11 14:19:04
+  indent: true
+  ---
+  ```
+
+  启用后，只有正文的顶级段落（`<p>`）会缩进两字符；容器（note/tip/impo/warn/caut）、引用、列表、表格等内部段落不会缩进。另外，代码块与「整段只有行内代码」的段落也不会缩进。`indent` 默认为 `false`。
+
+</details>
+
+<details>
   <summary><b>国际化 (i18n)</b> (click to show)</summary>
 
   现在页面部分元素支持以不同语言显示，通过修改项目配置文件`_config.yml`（非主题配置文件）中的`language`:

@@ -14,6 +14,12 @@
     favorites: 'Favorites',
     posts: 'Posts'
   }
+
+  // Front matter `indent: true` enables Chinese first-line indentation for
+  // top-level body paragraphs. Defaults to false.
+  var markdownBodyClass = page.indent === true
+    ? 'markdown-body markdown-body-indent'
+    : 'markdown-body'
 %>
 
 <% if (page.type === "tags") { %>
@@ -95,7 +101,7 @@
         </div>
       </div>
     <% } %>
-    <div class="markdown-body">
+    <div class="<%- markdownBodyClass %>">
       <%- page.content %>
     </div>
   </div>
@@ -104,7 +110,7 @@
   <% if(page.type === "about") { %>
   <!-- 关于页 url形式：https://yoursite/about/ -->
     <div class="container about-index">
-      <div class="markdown-body">
+      <div class="<%- markdownBodyClass %>">
         <%- page.content %>
       </div>
     </div>
@@ -113,7 +119,7 @@
   <% if(page.type === "presentations") { %>
   <!-- 演示页 url形式：https://yoursite/presentations/ -->
     <div class="container presentations-index">
-      <div class="markdown-body">
+      <div class="<%- markdownBodyClass %>">
         <%- page.content %>
       </div>
     </div>
@@ -293,7 +299,7 @@
         } %>
         -->
       </div>
-      <div class="markdown-body">
+      <div class="<%- markdownBodyClass %>">
         <%- page.content %>
       </div>
       <div class="github-edit">

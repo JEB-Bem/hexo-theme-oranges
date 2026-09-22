@@ -285,7 +285,35 @@
 
 .markdown-body p {
   margin-top: 0;
-  margin-bottom: 10px;
+  /* 0.75 x the paragraph font size. */
+  margin-bottom: 0.75em;
+}
+
+/* Chinese first-line indent, enabled per page via front matter
+   `indent: true` (the theme adds `.markdown-body-indent` in post.ejs).
+   Only top-level body paragraphs are indented. Paragraphs nested inside
+   containers (.note/.tip/.impo/.warn/.caut), blockquotes, lists, tables,
+   details, etc. are intentionally left without indent. */
+.markdown-body.markdown-body-indent > p {
+  text-indent: 2em;
+}
+
+/* Code is not prose: never let the first-line indent reach code content.
+   `text-indent` is inherited, so reset it here as well. */
+.markdown-body.markdown-body-indent code,
+.markdown-body.markdown-body-indent kbd,
+.markdown-body.markdown-body-indent samp,
+.markdown-body.markdown-body-indent pre {
+  text-indent: 0;
+}
+
+/* A paragraph that only holds inline code (e.g. a lone command) is not a
+   prose paragraph and must not be indented. The `.code-only` class is added
+   by the theme's markdown-it renderer (scripts/text-indent.js); `:has()` is
+   not enough here because `code:only-child` ignores surrounding text nodes
+   and would also exempt prose like "使用 `make` 编译". */
+.markdown-body.markdown-body-indent > p.code-only {
+  text-indent: 0;
 }
 
 .markdown-body blockquote {
@@ -313,20 +341,6 @@
 
 .markdown-body dd {
   margin-left: 0;
-}
-
-.markdown-body code {
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier,
-    monospace;
-  font-size: 12px;
-}
-
-.markdown-body pre {
-  margin-top: 0;
-  margin-bottom: 0;
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier,
-    monospace;
-  font-size: 12px;
 }
 
 .markdown-body .octicon {
@@ -399,15 +413,14 @@
 .markdown-body .alert-title-container {
   display: flex;
   align-items: center;
+  margin-bottom: 10px;
 }
 .markdown-body .alert-title {
   margin: 0 0.7rem;
   font-size: 2.1rem;
   font-weight: 600;
-  font: -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji;
 }
 
-.markdown-body p,
 .markdown-body blockquote,
 .markdown-body ul,
 .markdown-body ol,
@@ -420,7 +433,7 @@
 .markdown-body .warn,
 .markdown-body .caut {
   margin-top: 0;
-  margin-bottom: 16px;
+  margin-bottom: 0.75em;
 }
 
 .markdown-body hr {
@@ -654,15 +667,15 @@
 }
 
 .markdown-body li {
-  word-wrap: break-all;
+  overflow-wrap: anywhere;
 }
 
 .markdown-body li > p {
-  margin-top: 16px;
+  margin-top: 0.5em;
 }
 
 .markdown-body li + li {
-  margin-top: 0.25em;
+  margin-top: 0.5em;
 }
 
 .markdown-body dl {
@@ -671,7 +684,7 @@
 
 .markdown-body dl dt {
   padding: 0;
-  margin-top: 16px;
+  margin-top: 0.75em;
   font-size: 1em;
   font-style: italic;
   font-weight: 600;
@@ -679,7 +692,7 @@
 
 .markdown-body dl dd {
   padding: 0 16px;
-  margin-bottom: 16px;
+  margin-bottom: 0.75em;
 }
 
 .markdown-body table {
@@ -697,8 +710,8 @@
 
 .markdown-body table th,
 .markdown-body table td {
-  padding: 16px 18px;
-  line-height: 1.9;
+  padding: 10px 14px;
+  line-height: 1.7;
   text-align: left;
   vertical-align: top;
   background: transparent;
@@ -750,7 +763,7 @@
   .markdown-body table th,
   .markdown-body table td {
     min-width: 140px;
-    padding: 12px 14px;
+    padding: 8px 12px;
   }
 
   .markdown-body table thead th {
@@ -760,12 +773,14 @@
 
 .markdown-body code {
   display: inline-block;
+  max-width: 100%;
   padding: 2px 6px;
   margin: 0 3px;
   font-size: 0.9em;
   font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
   line-height: 1.4;
   vertical-align: baseline;
+  overflow-wrap: anywhere;
   border-radius: 6px;
   background: var(--bg-text-md-code);
   color: var(--color-text-md-code);
@@ -787,7 +802,7 @@
 }
 
 .markdown-body .highlight {
-  margin-bottom: 16px;
+  margin-bottom: 0.75em;
 }
 
 .markdown-body .highlight pre {

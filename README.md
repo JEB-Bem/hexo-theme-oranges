@@ -455,6 +455,23 @@ If your site uses `language: zh-cn` or `language: zh-tw`, the lowercase aliases 
 </details>
 
 <details>
+  <summary><b>Chinese first-line indent (text indent)</b> (click to show)</summary>
+
+  Paragraphs are not indented by default. To enable the two-character Chinese first-line indent, add this to the post/page front matter:
+
+  ```markdown
+  ---
+  title: Hello World
+  date: 2020-03-11 14:19:04
+  indent: true
+  ---
+  ```
+
+  Only top-level body paragraphs (`<p>`) are indented. Paragraphs inside containers (note/tip/impo/warn/caut), blockquotes, lists and tables are left untouched. Code blocks and paragraphs that only hold inline code are never indented. `indent` defaults to `false`.
+
+</details>
+
+<details>
   <summary><b>internationalization (i18n)</b> (click to show)</summary>
 
   You can use internationalization to present your site in different languages, add or edit configuration in your root `_config.yml`:
