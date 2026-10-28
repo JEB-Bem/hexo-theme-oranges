@@ -239,24 +239,24 @@ footer:
       path: https://github.com/zchengsite/hexo-theme-oranges
 
   # 浏览量统计
-  # http://busuanzi.ibruce.info/
+  # https://www.vercount.one/
   views:
     enable: true
-    provider: '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js'
+    provider: 'https://events.vercount.one/js'
     item:
       -
         enable: true
-        id: busuanzi_value_site_pv
+        id: vercount_value_site_pv
         name: 访问
         unit: 次
       -
         enable: true
-        id: busuanzi_value_page_pv
+        id: vercount_value_page_pv
         name: 阅读
         unit: 次
       -
         enable: true
-        id: busuanzi_value_site_uv
+        id: vercount_value_site_uv
         name: 访客
         unit: 人
 
