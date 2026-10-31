@@ -71,6 +71,10 @@
   margin: 0;
 }
 
+.oj-desc[hidden] {
+  display: none;
+}
+
 .oj-result {
   margin-top: 1.2rem;
   padding-top: 1.2rem;
@@ -81,29 +85,11 @@
   display: none;
 }
 
-.oj-result-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: .4rem .8rem;
-}
-
-.oj-result-title {
-  color: var(--color-text-sub);
-  font-size: 1.3rem;
-  letter-spacing: .08em;
-}
-
 .oj-score {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .4rem .8rem;
-  margin-left: auto;
-  color: var(--theme-accent-text);
-  font-size: 2.6rem;
-  font-weight: 600;
-  line-height: 1.3;
+  color: var(--color-text-md-content);
+  font-size: 1.8rem;
+  font-weight: 400;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
@@ -113,18 +99,13 @@
 
 .oj-score small {
   color: var(--color-text-sub);
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 400;
 }
 
 .oj-tests {
-  display: flex;
-  flex-direction: column;
-  gap: .6rem;
-  max-height: 48rem;
-  margin-top: 1rem;
-  padding-right: .2rem;
-  overflow-y: auto;
+  display: block;
+  margin-top: .4rem;
 }
 
 .oj-tests:empty {
@@ -132,14 +113,11 @@
 }
 
 .oj-test {
-  padding: .8rem 1rem;
-  border: 1px solid var(--color-divider-md-border);
-  border-left: 3px solid var(--color-text-sub);
-  border-radius: .5rem;
-  background: var(--bg-body);
+  padding: 1.3rem 0;
+  border-bottom: 1px dotted var(--color-divider-md-border);
   color: var(--color-text-md-content);
-  font-size: 1.4rem;
-  line-height: 1.65;
+  font-size: 1.5rem;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
@@ -151,54 +129,94 @@
   margin-bottom: 0;
 }
 
+.oj-test-name,
+.oj-test .test-name {
+  color: var(--color-text-md-title);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.oj-test-meta,
+.oj-test .test-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem .5rem;
+  margin-top: .2rem;
+  color: var(--color-text-sub);
+  font-size: 1.4rem;
+  line-height: 1.6;
+}
+
+.oj-test-detail,
+.oj-test .test-detail,
+.oj-test .detail {
+  margin-top: .3rem;
+  color: var(--color-text-sub);
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  font-size: 1.3rem;
+  line-height: 1.7;
+}
+
 .oj-test small {
   color: var(--color-text-sub);
   font-size: 1.2rem;
 }
 
-/* 后端只返回 HTML，这里为常见的评测结果类名补充主题样式. */
-.oj-test:has(.pass, .passed, .success, .ok, .accepted, .oj-pass) {
-  border-left-color: var(--color-block-md-tip);
-}
-
-.oj-test:has(.fail, .failed, .error, .wrong, .rejected, .oj-fail) {
-  border-left-color: var(--color-block-md-caut);
-}
-
-.oj-test:has(.warn, .warning, .oj-warn) {
-  border-left-color: var(--color-block-md-warn);
-}
-
-.oj-test .pass,
-.oj-test .passed,
-.oj-test .success,
-.oj-test .ok,
-.oj-test .accepted,
-.oj-test .oj-pass {
+/* 状态颜色：兼容常见类名，也支持后端自定义的 oj-* 类名. */
+.oj-box .oj-accepted,
+.oj-box .accepted,
+.oj-box .oj-pass,
+.oj-box .pass,
+.oj-box .passed,
+.oj-box .success,
+.oj-box .ok {
   color: var(--color-block-md-tip);
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.oj-test .fail,
-.oj-test .failed,
-.oj-test .error,
-.oj-test .wrong,
-.oj-test .rejected,
-.oj-test .oj-fail {
+.oj-box .oj-partial,
+.oj-box .partial,
+.oj-box .oj-wrong,
+.oj-box .wrong,
+.oj-box .oj-fail,
+.oj-box .fail,
+.oj-box .failed,
+.oj-box .error,
+.oj-box .rejected {
   color: var(--color-block-md-caut);
+  font-weight: 500;
+}
+
+.oj-box .oj-partial,
+.oj-box .partial {
   font-weight: 600;
 }
 
-/* warn/note 等类名在 markdown-body 中已有告警块样式，这里还原成普通状态文字. */
-.oj-test .warn,
-.oj-test .warning,
-.oj-test .oj-warn {
+.oj-box .oj-time-limit,
+.oj-box .time-limit,
+.oj-box .oj-warn,
+.oj-box .warn,
+.oj-box .warning {
+  color: var(--color-block-md-warn);
+  font-weight: 500;
+}
+
+.oj-status {
+  font-weight: 500;
+}
+
+/* note/warn 等类名在 markdown-body 中已有告警块样式，这里还原成普通状态文字. */
+.oj-box .note,
+.oj-box .tip,
+.oj-box .impo,
+.oj-box .warn,
+.oj-box .caut {
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none;
-  color: var(--color-block-md-warn);
-  font-weight: 600;
 }
 
 @media (max-width: 768px) {

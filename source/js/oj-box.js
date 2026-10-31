@@ -10,22 +10,30 @@ document.addEventListener('DOMContentLoaded', () => {
   const tokenEl = box.querySelector('#token')
   const stuidEl = box.querySelector('#stuid')
   const hintEl = box.querySelector('#hint')
+  const descEl = hintEl ? hintEl.closest('.oj-desc') : null
   const resultEl = box.querySelector('#oj-result')
   const scoreEl = box.querySelector('#oj-score')
   const testsEl = box.querySelector('#oj-tests')
 
-  if (!tokenEl || !stuidEl || !hintEl || !resultEl || !scoreEl || !testsEl) return
+  if (!tokenEl || !stuidEl || !hintEl || !descEl || !resultEl || !scoreEl || !testsEl) return
+
+  function setHint(text) {
+    hintEl.textContent = text
+    descEl.hidden = !text
+  }
 
   // 本地预览：在文章 URL 后加 ?mock=1，会自动展示下面的 Mock 数据。
   const USE_MOCK = new URLSearchParams(window.location.search).has('mock')
   const MOCK_RESULT = {
-    score: '<span>42</span><small> / 62</small>',
+    score: '<span class="oj-partial">Partial</span> · 70/70 pts · 5/7 passed',
     tests: [
-      '<div class="test oj-pass"><code>bitXor</code> · 4 / 4 · <span class="oj-pass">PASS</span></div>',
-      '<div class="test oj-pass"><code>tmin</code> · 1 / 1 · <span class="oj-pass">PASS</span></div>',
-      '<div class="test oj-fail"><code>isTmax</code> · 0 / 2 · <span class="oj-fail">FAIL</span><br><small>期望 1，实际 0</small></div>',
-      '<div class="test oj-pass"><code>allOddBits</code> · 2 / 2 · <span class="oj-pass">PASS</span></div>',
-      '<div class="test oj-warn"><code>howManyBits</code> · 2 / 4 · <span class="oj-warn">WARN</span><br><small>部分边界用例未通过</small></div>'
+      '<div class="test-name">test_basic</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 10 pts · 50 ms</div>',
+      '<div class="test-name">test_single</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 10 pts · 32 ms</div>',
+      '<div class="test-name">test_wall</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 15 pts · 78 ms</div>',
+      '<div class="test-name">test_dead_end</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 15 pts · 61 ms</div>',
+      '<div class="test-name">test_cycle</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 20 pts · 94 ms</div>',
+      '<div class="test-name">test_large</div><div class="test-meta"><span class="oj-wrong">Wrong Answer</span> · 0 pts · 1203 ms</div><div class="test-detail">expected 42<br>got 0</div>',
+      '<div class="test-name">test_max</div><div class="test-meta"><span class="oj-time-limit">Time Limit</span> · 0 pts · 2000 ms</div><div class="test-detail">limit 2000 ms</div>'
     ]
   }
 
@@ -55,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
       score = toHTML(data[0])
       tests = data.slice(1).map(toHTML)
     } else if (data && typeof data === 'object') {
-      score = toHTML(data.score ?? data.total ?? data.grade)
+      score = toHTML(data.score ?? data.summary ?? data.total ?? data.grade)
       const list = data.tests ?? data.subtests ?? data.results ?? data.details ?? data.messages ?? []
       tests = (Array.isArray(list) ? list : [list]).map(toHTML)
     }
@@ -92,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function query(token, stuid) {
     const id = ++queryId
-    hintEl.textContent = USE_MOCK ? '正在查询（Mock 数据）…' : '正在查询…'
+    setHint(USE_MOCK ? '正在查询（Mock 数据）…' : '正在查询…')
     resultEl.hidden = true
 
     try {
@@ -100,12 +108,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (id !== queryId) return
 
       renderResult(data)
-      hintEl.textContent = resultEl.hidden
-        ? '查询完成，但没有返回评测结果。'
-        : (USE_MOCK ? '查询完成（Mock 数据）。' : '查询完成。')
+      if (resultEl.hidden) {
+        setHint('没有返回评测结果。')
+      } else {
+        setHint('')
+      }
     } catch (e) {
       if (id !== queryId) return
-      hintEl.textContent = '查询失败：' + e.message
+      setHint('查询失败：' + e.message)
       resultEl.hidden = true
     }
   }
@@ -116,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const stuid = stuidEl.value.trim()
 
     if (!token || !stuid) {
-      hintEl.textContent = '请输入 Token 和 Student ID 登录。'
+      setHint('请输入 Token 和 Student ID 登录。')
       resultEl.hidden = true
       scoreEl.replaceChildren()
       testsEl.replaceChildren()
