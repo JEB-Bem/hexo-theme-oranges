@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     scoreEl.innerHTML = score
-    bestEl.innerHTML = best
+    bestEl.textContent = best ? `Best ${best}pts` : ''
     testsEl.innerHTML = content
     resultEl.hidden = !score && !best && !content.trim()
   }

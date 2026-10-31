@@ -117,33 +117,17 @@
 
 .oj-best {
   margin-left: auto;
-  color: var(--color-text-sub);
+  color: var(--color-text-md-content);
   font-size: 1.3rem;
   line-height: 1.5;
   white-space: nowrap;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: .18em;
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
 .oj-best:empty {
   display: none;
-}
-
-.oj-best::before {
-  content: "Best";
-  margin-right: .5rem;
-  font-weight: 500;
-}
-
-.oj-best::after {
-  content: "pts";
-}
-
-.oj-best small {
-  color: var(--color-text-sub);
-  font-size: 1.1rem;
 }
 
 .oj-tests {
@@ -168,6 +152,10 @@
   font-size: 1.5rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+.oj-tests > ol > li:last-child {
+  border-bottom: 0;
 }
 
 .oj-tests > ol > li > :first-child {
