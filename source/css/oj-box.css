@@ -135,8 +135,8 @@
 
 .oj-test-name,
 .oj-test .test-name {
-  color: var(--color-text-md-title);
-  font-size: 2rem;
+  color: color-mix(in srgb, var(--color-text-md-title) 90%, #000);
+  font-size: 1.8rem;
   font-weight: 600;
   line-height: 1.4;
 }
