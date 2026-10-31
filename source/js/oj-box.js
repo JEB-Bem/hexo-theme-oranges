@@ -72,14 +72,33 @@ document.addEventListener('DOMContentLoaded', () => {
     resultEl.hidden = !score && !testsEl.childElementCount
   }
 
-  async function fetchResult(token, stuid) {
+  async function fetchResult(token, stuid, apiUrl) {
     if (USE_MOCK) {
       await new Promise((resolve) => setTimeout(resolve, 350))
       return MOCK_RESULT
     }
 
-    const res = await fetch(`https://okpy.org/api/v3/submission?student_id=${encodeURIComponent(stuid)}&access_token=${encodeURIComponent(token)}`)
-    if (!res.ok) throw new Error('HTTP ' + res.status)
+    const url = new URL(apiUrl, window.location.href)
+    url.searchParams.set('student_id', stuid)
+    url.searchParams.set('access_token', token)
+
+    const res = await fetch(url.toString(), {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store'
+    })
+
+    if (!res.ok) {
+      let message = 'HTTP ' + res.status
+      try {
+        const errorBody = await res.json()
+        if (errorBody && typeof errorBody.error === 'string' && errorBody.error.trim()) {
+          message = errorBody.error.trim()
+        }
+      } catch {
+        // 忽略非 JSON 错误响应
+      }
+      throw new Error(message)
+    }
 
     const text = await res.text()
     try {
@@ -123,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!tokenEl || !stuidEl || !hintEl || !descEl || !resultEl || !scoreEl || !testsEl) return
 
     const elements = { resultEl, scoreEl, testsEl }
+    const apiUrl = (box.dataset.api || '/api/oj/submission').trim() || '/api/oj/submission'
     let timer = null
     let lastKey = ''
     let queryId = 0
@@ -162,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resultEl.hidden = true
 
       try {
-        const data = await fetchResult(token, stuid)
+        const data = await fetchResult(token, stuid, apiUrl)
         if (id !== queryId) return
 
         renderResult(elements, data)
