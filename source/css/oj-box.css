@@ -118,7 +118,7 @@
 
 .oj-test {
   padding: 1.3rem 0;
-  border-bottom: 1px dotted var(--color-divider-md-border);
+  border-bottom: 1px dotted color-mix(in srgb, var(--color-divider-md-border) 65%, transparent);
   color: var(--color-text-md-content);
   font-size: 1.5rem;
   line-height: 1.6;
