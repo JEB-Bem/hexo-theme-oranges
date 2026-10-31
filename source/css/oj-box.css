@@ -89,6 +89,14 @@
   display: none;
 }
 
+.oj-result-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .2rem 1rem;
+}
+
 .oj-score {
   color: var(--color-text-md-content);
   font-size: 1.8rem;
@@ -108,10 +116,15 @@
 }
 
 .oj-best {
-  margin-top: .35rem;
+  margin-left: auto;
   color: var(--color-text-sub);
   font-size: 1.3rem;
   line-height: 1.5;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
 .oj-best:empty {
@@ -119,9 +132,13 @@
 }
 
 .oj-best::before {
-  content: "历史最高分";
+  content: "Best";
   margin-right: .5rem;
   font-weight: 500;
+}
+
+.oj-best::after {
+  content: "pts";
 }
 
 .oj-best small {
@@ -138,7 +155,13 @@
   display: none;
 }
 
-.oj-test {
+.oj-tests > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oj-tests > ol > li {
   padding: 1.3rem 0;
   border-bottom: 1px dotted color-mix(in srgb, var(--color-divider-md-border) 65%, transparent);
   color: var(--color-text-md-content);
@@ -147,24 +170,24 @@
   overflow-wrap: anywhere;
 }
 
-.oj-test > :first-child {
+.oj-tests > ol > li > :first-child {
   margin-top: 0;
 }
 
-.oj-test > :last-child {
+.oj-tests > ol > li > :last-child {
   margin-bottom: 0;
 }
 
-.oj-test-name,
-.oj-test .test-name {
+.oj-tests .test-name,
+.oj-tests .oj-test-name {
   color: color-mix(in srgb, var(--color-text-md-title) 90%, #000);
   font-size: 1.8rem;
   font-weight: 600;
   line-height: 1.4;
 }
 
-.oj-test-meta,
-.oj-test .test-meta {
+.oj-tests .test-meta,
+.oj-tests .oj-test-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -175,9 +198,9 @@
   line-height: 1.6;
 }
 
-.oj-test-detail,
-.oj-test .test-detail,
-.oj-test .detail {
+.oj-tests .test-detail,
+.oj-tests .oj-test-detail,
+.oj-tests .detail {
   margin-top: .3rem;
   color: var(--color-text-sub);
   font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
@@ -185,7 +208,7 @@
   line-height: 1.7;
 }
 
-.oj-test small {
+.oj-tests small {
   color: var(--color-text-sub);
   font-size: 1.2rem;
 }

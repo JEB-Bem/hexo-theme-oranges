@@ -2,24 +2,24 @@
 // 文章里只需要写：<div class="oj-box">Lab1 - DataLab</div>
 // 首次加载时脚本会把占位内容替换成完整组件，并加上 .loaded。
 // 后端约定返回 HTML 片段（不含 CSS）：
-// { score: "<div>...</div>", tests: ["<div>...</div>", ...] }
-// 同时兼容 [scoreHTML, ...testHTML]、{ data: ... }、{ summary: ... } 和纯 HTML 字符串。
+// { score: "<div>...</div>", best_score: 70, content: "<ol>...</ol>" }
+// 同时兼容 { data: ... }、{ summary: ... } 和纯 HTML 字符串。
 
 document.addEventListener('DOMContentLoaded', () => {
   // 本地预览：在文章 URL 后加 ?mock=1，会自动展示下面的 Mock 数据。
   const USE_MOCK = new URLSearchParams(window.location.search).has('mock')
   const MOCK_RESULT = {
     score: '<span class="oj-partial">Partial</span> · 70/70 pts · 5/7 passed',
-    best_score: '<span>70</span><small> / 70</small>',
-    tests: [
-      '<div class="test-name">test_basic</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 10 pts · 50 ms</div>',
-      '<div class="test-name">test_single</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 10 pts · 32 ms</div>',
-      '<div class="test-name">test_wall</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 15 pts · 78 ms</div>',
-      '<div class="test-name">test_dead_end</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 15 pts · 61 ms</div>',
-      '<div class="test-name">test_cycle</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 20 pts · 94 ms</div>',
-      '<div class="test-name">test_large</div><div class="test-meta"><span class="oj-wrong">Wrong Answer</span> · 0 pts · 1203 ms</div><div class="test-detail">expected 42<br>got 0</div>',
-      '<div class="test-name">test_max</div><div class="test-meta"><span class="oj-time-limit">Time Limit</span> · 0 pts · 2000 ms</div><div class="test-detail">limit 2000 ms</div>'
-    ]
+    best_score: 70,
+    content: `<ol>
+      <li><div class="test-name">test_basic</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 10 pts · 50 ms</div></li>
+      <li><div class="test-name">test_single</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 10 pts · 32 ms</div></li>
+      <li><div class="test-name">test_wall</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 15 pts · 78 ms</div></li>
+      <li><div class="test-name">test_dead_end</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 15 pts · 61 ms</div></li>
+      <li><div class="test-name">test_cycle</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 20 pts · 94 ms</div></li>
+      <li><div class="test-name">test_large</div><div class="test-meta"><span class="oj-wrong">Wrong Answer</span> · 0 pts · 1203 ms</div><div class="test-detail">expected 42<br>got 0</div></li>
+      <li><div class="test-name">test_max</div><div class="test-meta"><span class="oj-time-limit">Time Limit</span> · 0 pts · 2000 ms</div><div class="test-detail">limit 2000 ms</div></li>
+    </ol>`
   }
 
   function escapeHTML(value) {
@@ -48,32 +48,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const data = payload && !Array.isArray(payload) && payload.data ? payload.data : payload
     let score = ''
     let best = ''
-    let tests = []
+    let content = ''
 
     if (typeof data === 'string') {
-      tests = [data]
-    } else if (Array.isArray(data)) {
-      score = toHTML(data[0])
-      tests = data.slice(1).map(toHTML)
-    } else if (data && typeof data === 'object') {
+      content = data
+    } else if (data && typeof data === 'object' && !Array.isArray(data)) {
       score = toHTML(data.score ?? data.summary ?? data.total ?? data.grade)
       best = toHTML(data.best_score ?? data.bestScore ?? data.highest_score ?? data.highestScore).trim()
-      const list = data.tests ?? data.subtests ?? data.results ?? data.details ?? data.messages ?? []
-      tests = (Array.isArray(list) ? list : [list]).map(toHTML)
+      content = toHTML(data.content ?? '')
     }
 
     scoreEl.innerHTML = score
     bestEl.innerHTML = best
-    testsEl.replaceChildren()
-
-    tests.filter(Boolean).forEach((html) => {
-      const item = document.createElement('div')
-      item.className = 'oj-test'
-      item.innerHTML = html
-      testsEl.appendChild(item)
-    })
-
-    resultEl.hidden = !score && !best && !testsEl.childElementCount
+    testsEl.innerHTML = content
+    resultEl.hidden = !score && !best && !content.trim()
   }
 
   async function fetchResult(token, stuid, apiUrl) {
@@ -127,8 +115,10 @@ document.addEventListener('DOMContentLoaded', () => {
         '</div>',
         '<div class="oj-desc"><p id="hint">未登录</p></div>',
         '<div class="oj-result" id="oj-result" aria-live="polite" hidden>',
-        '  <div class="oj-score" id="oj-score"></div>',
-        '  <div class="oj-best" id="oj-best"></div>',
+        '  <div class="oj-result-head">',
+        '    <div class="oj-score" id="oj-score"></div>',
+        '    <div class="oj-best" id="oj-best"></div>',
+        '  </div>',
         '  <div class="oj-tests" id="oj-tests"></div>',
         '</div>'
       ].join('')
@@ -145,12 +135,21 @@ document.addEventListener('DOMContentLoaded', () => {
     let bestEl = box.querySelector('#oj-best')
     const testsEl = box.querySelector('#oj-tests')
 
-    // 兼容没有 #oj-best 的旧版完整结构。
-    if (!bestEl && resultEl && scoreEl) {
+    // 兼容旧版完整结构：把分数和最高分放进同一行.
+    let headEl = box.querySelector('.oj-result-head')
+    if (!headEl && resultEl && scoreEl) {
+      headEl = document.createElement('div')
+      headEl.className = 'oj-result-head'
+      resultEl.insertBefore(headEl, scoreEl)
+      headEl.appendChild(scoreEl)
+      if (bestEl) headEl.appendChild(bestEl)
+    }
+
+    if (!bestEl && headEl) {
       bestEl = document.createElement('div')
       bestEl.id = 'oj-best'
       bestEl.className = 'oj-best'
-      scoreEl.insertAdjacentElement('afterend', bestEl)
+      headEl.appendChild(bestEl)
     }
 
     if (!tokenEl || !stuidEl || !hintEl || !descEl || !resultEl || !scoreEl || !bestEl || !testsEl) return
