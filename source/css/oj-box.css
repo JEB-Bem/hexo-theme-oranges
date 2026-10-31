@@ -201,59 +201,15 @@
   font-size: 1.2rem;
 }
 
-/* 状态颜色：兼容常见类名，也支持后端自定义的 oj-* 类名. */
-.oj-box .oj-accepted,
-.oj-box .accepted,
-.oj-box .oj-pass,
-.oj-box .pass,
-.oj-box .passed,
-.oj-box .success,
-.oj-box .ok {
+/* 颜色类名：由后端决定状态用绿色还是橙色. */
+.oj-box .oj-green {
   color: var(--color-block-md-tip);
   font-weight: 500;
 }
 
-.oj-box .oj-partial,
-.oj-box .partial,
-.oj-box .oj-wrong,
-.oj-box .wrong,
-.oj-box .oj-fail,
-.oj-box .fail,
-.oj-box .failed,
-.oj-box .error,
-.oj-box .rejected {
-  color: var(--color-block-md-caut);
-  font-weight: 500;
-}
-
-.oj-box .oj-partial,
-.oj-box .partial {
-  font-weight: 600;
-}
-
-.oj-box .oj-time-limit,
-.oj-box .time-limit,
-.oj-box .oj-warn,
-.oj-box .warn,
-.oj-box .warning {
+.oj-box .oj-orange {
   color: var(--color-block-md-warn);
   font-weight: 500;
-}
-
-.oj-status {
-  font-weight: 500;
-}
-
-/* note/warn 等类名在 markdown-body 中已有告警块样式，这里还原成普通状态文字. */
-.oj-box .note,
-.oj-box .tip,
-.oj-box .impo,
-.oj-box .warn,
-.oj-box .caut {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
 }
 
 @media (max-width: 768px) {

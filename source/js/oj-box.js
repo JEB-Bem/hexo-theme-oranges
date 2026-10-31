@@ -9,16 +9,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // 本地预览：在文章 URL 后加 ?mock=1，会自动展示下面的 Mock 数据。
   const USE_MOCK = new URLSearchParams(window.location.search).has('mock')
   const MOCK_RESULT = {
-    score: '<span class="oj-partial">Partial</span> · 70/70 pts · 5/7 passed',
+    score: '<span class="oj-orange">Partial</span> · 70/70 pts · 5/7 passed',
     best_score: 70,
     content: `<ol>
-      <li><div class="test-name">test_basic</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 10 pts · 50 ms</div></li>
-      <li><div class="test-name">test_single</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 10 pts · 32 ms</div></li>
-      <li><div class="test-name">test_wall</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 15 pts · 78 ms</div></li>
-      <li><div class="test-name">test_dead_end</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 15 pts · 61 ms</div></li>
-      <li><div class="test-name">test_cycle</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 20 pts · 94 ms</div></li>
-      <li><div class="test-name">test_large</div><div class="test-meta"><span class="oj-wrong">Wrong Answer</span> · 0 pts · 1203 ms</div><div class="test-detail">expected 42<br>got 0</div></li>
-      <li><div class="test-name">test_max</div><div class="test-meta"><span class="oj-time-limit">Time Limit</span> · 0 pts · 2000 ms</div><div class="test-detail">limit 2000 ms</div></li>
+      <li><div class="test-name">test_basic</div><div class="test-meta"><span class="oj-green">Accepted</span> · 10 pts · 50 ms</div></li>
+      <li><div class="test-name">test_single</div><div class="test-meta"><span class="oj-green">Accepted</span> · 10 pts · 32 ms</div></li>
+      <li><div class="test-name">test_wall</div><div class="test-meta"><span class="oj-green">Accepted</span> · 15 pts · 78 ms</div></li>
+      <li><div class="test-name">test_dead_end</div><div class="test-meta"><span class="oj-green">Accepted</span> · 15 pts · 61 ms</div></li>
+      <li><div class="test-name">test_cycle</div><div class="test-meta"><span class="oj-green">Accepted</span> · 20 pts · 94 ms</div></li>
+      <li><div class="test-name">test_large</div><div class="test-meta"><span class="oj-orange">Wrong Answer</span> · 0 pts · 1203 ms</div><div class="test-detail">expected 42<br>got 0</div></li>
+      <li><div class="test-name">test_max</div><div class="test-meta"><span class="oj-orange">Time Limit</span> · 0 pts · 2000 ms</div><div class="test-detail">limit 2000 ms</div></li>
     </ol>`
   }
 
