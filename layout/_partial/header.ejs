@@ -12,6 +12,7 @@
   var hasMarkdownContent = isArticlePage || page.type === 'about' || page.type === 'friends' || page.type === 'presentations';
   var hasPostImage = isArticlePage && /<img\b/i.test(pageContent);
   var hasShikiBlock = isArticlePage && /class=["'][^"']*\bshiki\b/i.test(pageContent);
+  var hasOjBox = isArticlePage && /class=["'][^"']*\boj-box\b/i.test(pageContent);
 
   if (Array.isArray(metaKeywords)) {
     metaKeywords = metaKeywords.join(', ');
@@ -129,6 +130,9 @@
   <% if (hasMarkdownContent) { %>
     <link rel="stylesheet" href="/css/github-markdown.css" />
   <% } %>
+  <% if (hasOjBox) { %>
+    <link rel="stylesheet" href="/css/oj-box.css" />
+  <% } %>
   <% pageStyles.forEach(function(styleName) { %>
     <link rel="stylesheet" href="/css/pages/<%= styleName %>.css" />
   <% }) %>
@@ -162,6 +166,9 @@
   <% } %>
   <% if (hasShikiBlock) { %>
     <%- js(['/js/shiki-copy.js']) %>
+  <% } %>
+  <% if (hasOjBox) { %>
+    <%- js(['/js/oj-box.js']) %>
   <% } %>
 
   <% if(theme.gtag.enable) { %>
