@@ -2,7 +2,7 @@
 // 文章里只需要写：<div class="oj-box">Lab1 - DataLab</div>
 // 首次加载时脚本会把占位内容替换成完整组件，并加上 .loaded。
 // 后端约定返回 HTML 片段（不含 CSS）：
-// { score: "<div>...</div>", best_score: 70, content: "<ol>...</ol>" }
+// { score: "<div>...</div>", best_score: 70, detail: "...", content: "<ol>...</ol>" }
 // 同时兼容 { data: ... }、{ summary: ... } 和纯 HTML 字符串。
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const MOCK_RESULT = {
     score: '<span class="oj-orange">Partial</span> · 70/70 pts · 5/7 passed',
     best_score: 70,
+    detail: '2 个测试未通过',
     content: `<ol>
       <li><div class="test-name">test_basic</div><div class="test-meta"><span class="oj-green">Accepted</span> · 10 pts · 50 ms</div></li>
       <li><div class="test-name">test_single</div><div class="test-meta"><span class="oj-green">Accepted</span> · 10 pts · 32 ms</div></li>
@@ -44,10 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderResult(elements, payload) {
-    const { resultEl, scoreEl, bestEl, testsEl } = elements
+    const { resultEl, scoreEl, bestEl, detailEl, testsEl } = elements
     const data = payload && !Array.isArray(payload) && payload.data ? payload.data : payload
     let score = ''
     let best = ''
+    let detail = ''
     let content = ''
 
     if (typeof data === 'string') {
@@ -55,13 +57,15 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (data && typeof data === 'object' && !Array.isArray(data)) {
       score = toHTML(data.score ?? data.summary ?? data.total ?? data.grade)
       best = toHTML(data.best_score ?? data.bestScore ?? data.highest_score ?? data.highestScore).trim()
+      detail = toHTML(data.detail ?? data.description ?? '').trim()
       content = toHTML(data.content ?? '')
     }
 
     scoreEl.innerHTML = score
     bestEl.textContent = best ? `Best ${best}pts` : ''
+    detailEl.innerHTML = detail
     testsEl.innerHTML = content
-    resultEl.hidden = !score && !best && !content.trim()
+    resultEl.hidden = !score && !best && !detail && !content.trim()
   }
 
   async function fetchResult(token, stuid, apiUrl) {
@@ -118,6 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '  <div class="oj-result-head">',
         '    <div class="oj-score" id="oj-score"></div>',
         '    <div class="oj-best" id="oj-best"></div>',
+        '    <div class="test-detail" id="oj-detail"></div>',
         '  </div>',
         '  <div class="oj-tests" id="oj-tests"></div>',
         '</div>'
@@ -133,6 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const resultEl = box.querySelector('#oj-result')
     const scoreEl = box.querySelector('#oj-score')
     let bestEl = box.querySelector('#oj-best')
+    let detailEl = box.querySelector('#oj-detail')
     const testsEl = box.querySelector('#oj-tests')
 
     // 兼容旧版完整结构：把分数和最高分放进同一行.
@@ -152,9 +158,16 @@ document.addEventListener('DOMContentLoaded', () => {
       headEl.appendChild(bestEl)
     }
 
-    if (!tokenEl || !stuidEl || !hintEl || !descEl || !resultEl || !scoreEl || !bestEl || !testsEl) return
+    if (!detailEl && headEl) {
+      detailEl = document.createElement('div')
+      detailEl.id = 'oj-detail'
+      detailEl.className = 'test-detail'
+      headEl.appendChild(detailEl)
+    }
 
-    const elements = { resultEl, scoreEl, bestEl, testsEl }
+    if (!tokenEl || !stuidEl || !hintEl || !descEl || !resultEl || !scoreEl || !bestEl || !detailEl || !testsEl) return
+
+    const elements = { resultEl, scoreEl, bestEl, detailEl, testsEl }
     const apiUrl = (box.dataset.api || '/api/oj/submission').trim() || '/api/oj/submission'
     let timer = null
     let lastKey = ''
@@ -175,6 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
         resultEl.hidden = true
         scoreEl.replaceChildren()
         bestEl.replaceChildren()
+        detailEl.replaceChildren()
         testsEl.replaceChildren()
         lastKey = ''
         queryId++

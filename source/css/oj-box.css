@@ -186,14 +186,22 @@
   line-height: 1.6;
 }
 
-.oj-tests .test-detail,
-.oj-tests .oj-test-detail,
-.oj-tests .detail {
+.oj-box .test-detail,
+.oj-box .oj-test-detail,
+.oj-box .detail {
   margin-top: .3rem;
   color: var(--color-text-sub);
   font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
   font-size: 1.3rem;
   line-height: 1.7;
+}
+
+.oj-result-head > .test-detail {
+  flex: 1 1 100%;
+}
+
+.oj-result-head > .test-detail:empty {
+  display: none;
 }
 
 .oj-tests small {
