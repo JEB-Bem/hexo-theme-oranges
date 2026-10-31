@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const USE_MOCK = new URLSearchParams(window.location.search).has('mock')
   const MOCK_RESULT = {
     score: '<span class="oj-partial">Partial</span> · 70/70 pts · 5/7 passed',
+    best_score: '<span>70</span><small> / 70</small>',
     tests: [
       '<div class="test-name">test_basic</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 10 pts · 50 ms</div>',
       '<div class="test-name">test_single</div><div class="test-meta"><span class="oj-accepted">Accepted</span> · 10 pts · 32 ms</div>',
@@ -43,9 +44,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderResult(elements, payload) {
-    const { resultEl, scoreEl, testsEl } = elements
+    const { resultEl, scoreEl, bestEl, testsEl } = elements
     const data = payload && !Array.isArray(payload) && payload.data ? payload.data : payload
     let score = ''
+    let best = ''
     let tests = []
 
     if (typeof data === 'string') {
@@ -55,11 +57,13 @@ document.addEventListener('DOMContentLoaded', () => {
       tests = data.slice(1).map(toHTML)
     } else if (data && typeof data === 'object') {
       score = toHTML(data.score ?? data.summary ?? data.total ?? data.grade)
+      best = toHTML(data.best_score ?? data.bestScore ?? data.highest_score ?? data.highestScore).trim()
       const list = data.tests ?? data.subtests ?? data.results ?? data.details ?? data.messages ?? []
       tests = (Array.isArray(list) ? list : [list]).map(toHTML)
     }
 
     scoreEl.innerHTML = score
+    bestEl.innerHTML = best
     testsEl.replaceChildren()
 
     tests.filter(Boolean).forEach((html) => {
@@ -69,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
       testsEl.appendChild(item)
     })
 
-    resultEl.hidden = !score && !testsEl.childElementCount
+    resultEl.hidden = !score && !best && !testsEl.childElementCount
   }
 
   async function fetchResult(token, stuid, apiUrl) {
@@ -124,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '<div class="oj-desc"><p id="hint">未登录</p></div>',
         '<div class="oj-result" id="oj-result" aria-live="polite" hidden>',
         '  <div class="oj-score" id="oj-score"></div>',
+        '  <div class="oj-best" id="oj-best"></div>',
         '  <div class="oj-tests" id="oj-tests"></div>',
         '</div>'
       ].join('')
@@ -137,11 +142,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const descEl = hintEl ? hintEl.closest('.oj-desc') : null
     const resultEl = box.querySelector('#oj-result')
     const scoreEl = box.querySelector('#oj-score')
+    let bestEl = box.querySelector('#oj-best')
     const testsEl = box.querySelector('#oj-tests')
 
-    if (!tokenEl || !stuidEl || !hintEl || !descEl || !resultEl || !scoreEl || !testsEl) return
+    // 兼容没有 #oj-best 的旧版完整结构。
+    if (!bestEl && resultEl && scoreEl) {
+      bestEl = document.createElement('div')
+      bestEl.id = 'oj-best'
+      bestEl.className = 'oj-best'
+      scoreEl.insertAdjacentElement('afterend', bestEl)
+    }
 
-    const elements = { resultEl, scoreEl, testsEl }
+    if (!tokenEl || !stuidEl || !hintEl || !descEl || !resultEl || !scoreEl || !bestEl || !testsEl) return
+
+    const elements = { resultEl, scoreEl, bestEl, testsEl }
     const apiUrl = (box.dataset.api || '/api/oj/submission').trim() || '/api/oj/submission'
     let timer = null
     let lastKey = ''
@@ -161,6 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setHint('未登录')
         resultEl.hidden = true
         scoreEl.replaceChildren()
+        bestEl.replaceChildren()
         testsEl.replaceChildren()
         lastKey = ''
         queryId++

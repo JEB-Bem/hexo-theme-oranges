@@ -107,6 +107,28 @@
   font-weight: 400;
 }
 
+.oj-best {
+  margin-top: .35rem;
+  color: var(--color-text-sub);
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+
+.oj-best:empty {
+  display: none;
+}
+
+.oj-best::before {
+  content: "历史最高分";
+  margin-right: .5rem;
+  font-weight: 500;
+}
+
+.oj-best small {
+  color: var(--color-text-sub);
+  font-size: 1.1rem;
+}
+
 .oj-tests {
   display: block;
   margin-top: .4rem;
