@@ -1,27 +1,11 @@
 // Online Judge 查询组件。
+// 文章里只需要写：<div class="oj-box">Lab1 - DataLab</div>
+// 首次加载时脚本会把占位内容替换成完整组件，并加上 .loaded。
 // 后端约定返回 HTML 片段（不含 CSS）：
 // { score: "<div>...</div>", tests: ["<div>...</div>", ...] }
-// 同时兼容 [scoreHTML, ...testHTML]、{ data: ... } 和纯 HTML 字符串。
+// 同时兼容 [scoreHTML, ...testHTML]、{ data: ... }、{ summary: ... } 和纯 HTML 字符串。
 
 document.addEventListener('DOMContentLoaded', () => {
-  const box = document.querySelector('.oj-box')
-  if (!box) return
-
-  const tokenEl = box.querySelector('#token')
-  const stuidEl = box.querySelector('#stuid')
-  const hintEl = box.querySelector('#hint')
-  const descEl = hintEl ? hintEl.closest('.oj-desc') : null
-  const resultEl = box.querySelector('#oj-result')
-  const scoreEl = box.querySelector('#oj-score')
-  const testsEl = box.querySelector('#oj-tests')
-
-  if (!tokenEl || !stuidEl || !hintEl || !descEl || !resultEl || !scoreEl || !testsEl) return
-
-  function setHint(text) {
-    hintEl.textContent = text
-    descEl.hidden = !text
-  }
-
   // 本地预览：在文章 URL 后加 ?mock=1，会自动展示下面的 Mock 数据。
   const USE_MOCK = new URLSearchParams(window.location.search).has('mock')
   const MOCK_RESULT = {
@@ -37,9 +21,15 @@ document.addEventListener('DOMContentLoaded', () => {
     ]
   }
 
-  let timer = null
-  let lastKey = ''
-  let queryId = 0
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char])
+  }
 
   function toHTML(value) {
     if (value == null) return ''
@@ -52,7 +42,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return ''
   }
 
-  function renderResult(payload) {
+  function renderResult(elements, payload) {
+    const { resultEl, scoreEl, testsEl } = elements
     const data = payload && !Array.isArray(payload) && payload.data ? payload.data : payload
     let score = ''
     let tests = []
@@ -98,56 +89,102 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  async function query(token, stuid) {
-    const id = ++queryId
-    setHint(USE_MOCK ? '正在查询（Mock 数据）…' : '正在查询…')
-    resultEl.hidden = true
+  function initBox(box) {
+    if (box.dataset.ojReady === '1') return
+    box.dataset.ojReady = '1'
 
-    try {
-      const data = await fetchResult(token, stuid)
-      if (id !== queryId) return
+    // 支持最小写法 <div class="oj-box">Lab1 - DataLab</div>，也兼容已经写好完整结构的旧文章。
+    if (!box.querySelector('.oj-row')) {
+      const title = (box.dataset.title || box.textContent || '').trim() || 'Online Judge'
+      box.innerHTML = [
+        '<div class="oj-row">',
+        `  <span class="oj-title"><b>${escapeHTML(title)}</b></span>`,
+        '  <input id="token" type="text" placeholder="Token">',
+        '  <input id="stuid" type="text" placeholder="Student ID">',
+        '</div>',
+        '<div class="oj-desc"><p id="hint">未登录</p></div>',
+        '<div class="oj-result" id="oj-result" aria-live="polite" hidden>',
+        '  <div class="oj-score" id="oj-score"></div>',
+        '  <div class="oj-tests" id="oj-tests"></div>',
+        '</div>'
+      ].join('')
+    }
 
-      renderResult(data)
-      if (resultEl.hidden) {
-        setHint('没有返回评测结果。')
-      } else {
-        setHint('')
+    box.classList.add('loaded')
+
+    const tokenEl = box.querySelector('#token')
+    const stuidEl = box.querySelector('#stuid')
+    const hintEl = box.querySelector('#hint')
+    const descEl = hintEl ? hintEl.closest('.oj-desc') : null
+    const resultEl = box.querySelector('#oj-result')
+    const scoreEl = box.querySelector('#oj-score')
+    const testsEl = box.querySelector('#oj-tests')
+
+    if (!tokenEl || !stuidEl || !hintEl || !descEl || !resultEl || !scoreEl || !testsEl) return
+
+    const elements = { resultEl, scoreEl, testsEl }
+    let timer = null
+    let lastKey = ''
+    let queryId = 0
+
+    function setHint(text) {
+      hintEl.textContent = text
+      descEl.hidden = !text
+    }
+
+    function onInput() {
+      clearTimeout(timer)
+      const token = tokenEl.value.trim()
+      const stuid = stuidEl.value.trim()
+
+      if (!token || !stuid) {
+        setHint('未登录')
+        resultEl.hidden = true
+        scoreEl.replaceChildren()
+        testsEl.replaceChildren()
+        lastKey = ''
+        queryId++
+        return
       }
-    } catch (e) {
-      if (id !== queryId) return
-      setHint('查询失败：' + e.message)
+
+      const key = token + '|' + stuid
+      if (key === lastKey && !resultEl.hidden) return
+
+      timer = setTimeout(() => {
+        lastKey = key
+        query(token, stuid)
+      }, 400)
+    }
+
+    async function query(token, stuid) {
+      const id = ++queryId
+      setHint(USE_MOCK ? '正在查询（Mock 数据）…' : '正在查询…')
       resultEl.hidden = true
+
+      try {
+        const data = await fetchResult(token, stuid)
+        if (id !== queryId) return
+
+        renderResult(elements, data)
+        if (resultEl.hidden) {
+          setHint('没有返回评测结果。')
+        } else {
+          setHint('')
+        }
+      } catch (e) {
+        if (id !== queryId) return
+        setHint('查询失败：' + e.message)
+        resultEl.hidden = true
+      }
+    }
+
+    tokenEl.addEventListener('input', onInput)
+    stuidEl.addEventListener('input', onInput)
+
+    if (USE_MOCK) {
+      query('mock-token', 'mock-student')
     }
   }
 
-  function onInput() {
-    clearTimeout(timer)
-    const token = tokenEl.value.trim()
-    const stuid = stuidEl.value.trim()
-
-    if (!token || !stuid) {
-      setHint('请输入 Token 和 Student ID 登录。')
-      resultEl.hidden = true
-      scoreEl.replaceChildren()
-      testsEl.replaceChildren()
-      lastKey = ''
-      queryId++
-      return
-    }
-
-    const key = token + '|' + stuid
-    if (key === lastKey && !resultEl.hidden) return
-
-    timer = setTimeout(() => {
-      lastKey = key
-      query(token, stuid)
-    }, 400)
-  }
-
-  tokenEl.addEventListener('input', onInput)
-  stuidEl.addEventListener('input', onInput)
-
-  if (USE_MOCK) {
-    query('mock-token', 'mock-student')
-  }
+  document.querySelectorAll('.oj-box').forEach(initBox)
 })

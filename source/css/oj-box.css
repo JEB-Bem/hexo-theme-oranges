@@ -1,5 +1,9 @@
 /* Online Judge 卡片：颜色全部取自博客主题变量，自动适配明暗模式. */
 
+.oj-box:not(.loaded) {
+  display: none;
+}
+
 .oj-box {
   margin: 2rem 0;
   padding: 1.4rem 1.6rem 1.2rem;
