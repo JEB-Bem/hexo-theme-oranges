@@ -1,6 +1,7 @@
 // Online Judge 查询组件。
 // 文章里只需要写：<div class="oj-box">Lab1 - DataLab</div>
 // 首次加载时脚本会把占位内容替换成完整组件，并加上 .loaded。
+// course/module 从 .oj-box 的 course/module 属性读取，并作为 query 参数发送。
 // 后端约定返回 HTML 片段（不含 CSS）：
 // { score: "<div>...</div>", best_score: 70, detail: "...", content: "<ol>...</ol>" }
 // 同时兼容 { data: ... }、{ summary: ... } 和纯 HTML 字符串。
@@ -68,18 +69,22 @@ document.addEventListener('DOMContentLoaded', () => {
     resultEl.hidden = !score && !best && !detail && !content.trim()
   }
 
-  async function fetchResult(token, stuid, apiUrl) {
+  async function fetchResult(token, stuid, apiUrl, course, moduleName) {
     if (USE_MOCK) {
       await new Promise((resolve) => setTimeout(resolve, 350))
       return MOCK_RESULT
     }
 
     const url = new URL(apiUrl, window.location.href)
-    url.searchParams.set('student_id', stuid)
-    url.searchParams.set('access_token', token)
+    if (course) url.searchParams.set('course', course)
+    if (moduleName) url.searchParams.set('module', moduleName)
 
     const res = await fetch(url.toString(), {
-      headers: { Accept: 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        'X-Token': token,
+        'X-Stuid': stuid,
+      },
       cache: 'no-store'
     })
 
@@ -168,7 +173,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!tokenEl || !stuidEl || !hintEl || !descEl || !resultEl || !scoreEl || !bestEl || !detailEl || !testsEl) return
 
     const elements = { resultEl, scoreEl, bestEl, detailEl, testsEl }
-    const apiUrl = (box.dataset.api || '/api/oj/submission').trim() || '/api/oj/submission'
+    const apiUrl = (box.dataset.api || '/api/oj/submission/').trim() || '/api/oj/submission/'
+    const course = (box.getAttribute('course') || box.dataset.course || '').trim()
+    const moduleName = (box.getAttribute('module') || box.dataset.module || '').trim()
     let timer = null
     let lastKey = ''
     let queryId = 0
@@ -210,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resultEl.hidden = true
 
       try {
-        const data = await fetchResult(token, stuid, apiUrl)
+        const data = await fetchResult(token, stuid, apiUrl, course, moduleName)
         if (id !== queryId) return
 
         renderResult(elements, data)
