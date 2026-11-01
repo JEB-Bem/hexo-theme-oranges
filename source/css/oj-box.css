@@ -242,6 +242,11 @@
   font-weight: 500;
 }
 
+.oj-box .oj-red {
+  color: var(--color-block-md-caut);
+  font-weight: 500;
+}
+
 @media (max-width: 768px) {
   .oj-box {
     margin: 1.5rem 0;
