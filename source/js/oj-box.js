@@ -29,11 +29,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderResult(elements, payload) {
-    const { resultEl, scoreEl, bestEl, detailEl, testsEl } = elements
+    const { resultEl, scoreEl, bestEl, detailEl, submitAtEl, testsEl } = elements
     const data = payload && !Array.isArray(payload) && payload.data ? payload.data : payload
     let score = ''
     let best = ''
     let detail = ''
+    let submitAt = ''
     let content = ''
 
     if (typeof data === 'string') {
@@ -42,14 +43,16 @@ document.addEventListener('DOMContentLoaded', () => {
       score = toHTML(data.score ?? data.summary ?? data.total ?? data.grade)
       best = toHTML(data.best_score ?? data.bestScore ?? data.highest_score ?? data.highestScore).trim()
       detail = toHTML(data.detail ?? data.description ?? '').trim()
+      submitAt = toHTML(data.submit_at ?? data.submitAt).trim()
       content = toHTML(data.content ?? '')
     }
 
     scoreEl.innerHTML = score
     bestEl.textContent = best ? `Best ${best}pts` : ''
     detailEl.innerHTML = detail
+    submitAtEl.textContent = submitAt ? `submitted at: ${submitAt}` : ''
     testsEl.innerHTML = content
-    resultEl.hidden = !score && !best && !detail && !content.trim()
+    resultEl.hidden = !score && !best && !detail && !submitAt && !content.trim()
   }
 
   function extractStuid(value) {
@@ -143,6 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '  <div class="oj-result-head">',
         '    <div class="oj-score" id="oj-score"></div>',
         '    <div class="oj-best" id="oj-best"></div>',
+        '    <div class="oj-submit-at" id="oj-submit-at"></div>',
         '    <div class="test-detail" id="oj-detail"></div>',
         '  </div>',
         '  <div class="oj-tests" id="oj-tests"></div>',
@@ -161,6 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const scoreEl = box.querySelector('#oj-score')
     let bestEl = box.querySelector('#oj-best')
     let detailEl = box.querySelector('#oj-detail')
+    let submitAtEl = box.querySelector('#oj-submit-at')
     const testsEl = box.querySelector('#oj-tests')
 
     if (!userEl && stuidEl) {
@@ -195,9 +200,17 @@ document.addEventListener('DOMContentLoaded', () => {
       headEl.appendChild(detailEl)
     }
 
-    if (!tokenEl || !stuidEl || !userEl || !hintEl || !descEl || !resultEl || !scoreEl || !bestEl || !detailEl || !testsEl) return
+    if (!submitAtEl && headEl) {
+      submitAtEl = document.createElement('div')
+      submitAtEl.id = 'oj-submit-at'
+      submitAtEl.className = 'oj-submit-at'
+      if (detailEl) headEl.insertBefore(submitAtEl, detailEl)
+      else headEl.appendChild(submitAtEl)
+    }
 
-    const elements = { resultEl, scoreEl, bestEl, detailEl, testsEl }
+    if (!tokenEl || !stuidEl || !userEl || !hintEl || !descEl || !resultEl || !scoreEl || !bestEl || !detailEl || !submitAtEl || !testsEl) return
+
+    const elements = { resultEl, scoreEl, bestEl, detailEl, submitAtEl, testsEl }
     const apiUrl = (box.dataset.api || '/api/oj/submission/').trim() || '/api/oj/submission/'
     const course = (box.getAttribute('course') || box.dataset.course || '').trim()
     const moduleName = (box.getAttribute('module') || box.dataset.module || '').trim()
@@ -269,6 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
         scoreEl.replaceChildren()
         bestEl.replaceChildren()
         detailEl.replaceChildren()
+        submitAtEl.replaceChildren()
         testsEl.replaceChildren()
         lastKey = ''
         queryId++

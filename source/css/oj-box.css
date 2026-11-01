@@ -152,6 +152,18 @@
   display: none;
 }
 
+.oj-submit-at {
+  flex: 1 1 100%;
+  margin-top: .1rem;
+  color: var(--color-text-sub);
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+
+.oj-submit-at:empty {
+  display: none;
+}
+
 .oj-tests {
   display: block;
   margin-top: .4rem;
