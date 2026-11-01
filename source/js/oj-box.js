@@ -7,23 +7,6 @@
 // 同时兼容 { data: ... }、{ summary: ... } 和纯 HTML 字符串。
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 本地预览：在文章 URL 后加 ?mock=1，会自动展示下面的 Mock 数据。
-  const USE_MOCK = new URLSearchParams(window.location.search).has('mock')
-  const MOCK_RESULT = {
-    score: '<span class="oj-orange">Partial</span> · 70/70 pts · 5/7 passed',
-    best_score: 70,
-    detail: '2 个测试未通过',
-    content: `<ol>
-      <li><div class="test-name">test_basic</div><div class="test-meta"><span class="oj-green">Accepted</span> · 10 pts · 50 ms</div></li>
-      <li><div class="test-name">test_single</div><div class="test-meta"><span class="oj-green">Accepted</span> · 10 pts · 32 ms</div></li>
-      <li><div class="test-name">test_wall</div><div class="test-meta"><span class="oj-green">Accepted</span> · 15 pts · 78 ms</div></li>
-      <li><div class="test-name">test_dead_end</div><div class="test-meta"><span class="oj-green">Accepted</span> · 15 pts · 61 ms</div></li>
-      <li><div class="test-name">test_cycle</div><div class="test-meta"><span class="oj-green">Accepted</span> · 20 pts · 94 ms</div></li>
-      <li><div class="test-name">test_large</div><div class="test-meta"><span class="oj-orange">Wrong Answer</span> · 0 pts · 1203 ms</div><div class="test-detail">expected 42<br>got 0</div></li>
-      <li><div class="test-name">test_max</div><div class="test-meta"><span class="oj-orange">Time Limit</span> · 0 pts · 2000 ms</div><div class="test-detail">limit 2000 ms</div></li>
-    </ol>`
-  }
-
   function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, (char) => ({
       '&': '&amp;',
@@ -69,44 +52,76 @@ document.addEventListener('DOMContentLoaded', () => {
     resultEl.hidden = !score && !best && !detail && !content.trim()
   }
 
-  async function fetchResult(token, stuid, apiUrl, course, moduleName) {
-    if (USE_MOCK) {
-      await new Promise((resolve) => setTimeout(resolve, 350))
-      return MOCK_RESULT
+  function extractStuid(value) {
+    if (typeof value === 'string') {
+      const text = value.trim()
+      return /^\d{4,}$/.test(text) ? text : ''
+    }
+    if (!value || typeof value !== 'object') return ''
+
+    const candidates = [
+      value.stuid,
+      value.student_id,
+      value.studentId,
+      value.user?.stuid,
+      value.user?.student_id,
+      value.user?.studentId,
+      value.data?.stuid,
+      value.data?.student_id,
+      value.data?.studentId
+    ]
+    for (const candidate of candidates) {
+      if (candidate != null && String(candidate).trim()) return String(candidate).trim()
+    }
+    return ''
+  }
+
+  function apiSibling(apiUrl, name) {
+    const url = new URL(apiUrl, window.location.href)
+    url.pathname = url.pathname.replace(/\/[^/]+\/?$/, `/${name}/`)
+    url.search = ''
+    url.hash = ''
+    return url
+  }
+
+  async function fetchJSON(url, options = {}) {
+    const res = await fetch(url, {
+      credentials: 'include',
+      cache: 'no-store',
+      ...options
+    })
+
+    const text = await res.text()
+    let data = null
+    try {
+      data = text ? JSON.parse(text) : null
+    } catch {
+      data = text
     }
 
+    if (!res.ok) {
+      let message = 'HTTP ' + res.status
+      if (data && typeof data === 'object' && typeof data.error === 'string' && data.error.trim()) {
+        message = data.error.trim()
+      } else if (typeof data === 'string' && data.trim()) {
+        message = data.trim()
+      }
+      const error = new Error(message)
+      error.status = res.status
+      throw error
+    }
+
+    return data
+  }
+
+  async function fetchResult(apiUrl, course, moduleName) {
     const url = new URL(apiUrl, window.location.href)
     if (course) url.searchParams.set('course', course)
     if (moduleName) url.searchParams.set('module', moduleName)
 
-    const res = await fetch(url.toString(), {
-      headers: {
-        Accept: 'application/json',
-        'X-Token': token,
-        'X-Stuid': stuid,
-      },
-      cache: 'no-store'
+    return fetchJSON(url, {
+      headers: { Accept: 'application/json' }
     })
-
-    if (!res.ok) {
-      let message = 'HTTP ' + res.status
-      try {
-        const errorBody = await res.json()
-        if (errorBody && typeof errorBody.error === 'string' && errorBody.error.trim()) {
-          message = errorBody.error.trim()
-        }
-      } catch {
-        // 忽略非 JSON 错误响应
-      }
-      throw new Error(message)
-    }
-
-    const text = await res.text()
-    try {
-      return JSON.parse(text)
-    } catch {
-      return text
-    }
   }
 
   function initBox(box) {
@@ -121,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `  <span class="oj-title"><b>${escapeHTML(title)}</b></span>`,
         '  <input id="token" type="text" placeholder="Token">',
         '  <input id="stuid" type="text" placeholder="Student ID">',
+        '  <span class="oj-user" id="oj-user" hidden></span>',
         '</div>',
         '<div class="oj-desc"><p id="hint">未登录</p></div>',
         '<div class="oj-result" id="oj-result" aria-live="polite" hidden>',
@@ -138,6 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const tokenEl = box.querySelector('#token')
     const stuidEl = box.querySelector('#stuid')
+    let userEl = box.querySelector('#oj-user')
     const hintEl = box.querySelector('#hint')
     const descEl = hintEl ? hintEl.closest('.oj-desc') : null
     const resultEl = box.querySelector('#oj-result')
@@ -145,6 +162,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let bestEl = box.querySelector('#oj-best')
     let detailEl = box.querySelector('#oj-detail')
     const testsEl = box.querySelector('#oj-tests')
+
+    if (!userEl && stuidEl) {
+      userEl = document.createElement('span')
+      userEl.id = 'oj-user'
+      userEl.className = 'oj-user'
+      userEl.hidden = true
+      stuidEl.insertAdjacentElement('afterend', userEl)
+    }
 
     // 兼容旧版完整结构：把分数和最高分放进同一行.
     let headEl = box.querySelector('.oj-result-head')
@@ -170,22 +195,70 @@ document.addEventListener('DOMContentLoaded', () => {
       headEl.appendChild(detailEl)
     }
 
-    if (!tokenEl || !stuidEl || !hintEl || !descEl || !resultEl || !scoreEl || !bestEl || !detailEl || !testsEl) return
+    if (!tokenEl || !stuidEl || !userEl || !hintEl || !descEl || !resultEl || !scoreEl || !bestEl || !detailEl || !testsEl) return
 
     const elements = { resultEl, scoreEl, bestEl, detailEl, testsEl }
     const apiUrl = (box.dataset.api || '/api/oj/submission/').trim() || '/api/oj/submission/'
     const course = (box.getAttribute('course') || box.dataset.course || '').trim()
     const moduleName = (box.getAttribute('module') || box.dataset.module || '').trim()
+    const loginUrl = box.dataset.login ? new URL(box.dataset.login, window.location.href) : apiSibling(apiUrl, 'login')
+    const whoamiUrl = box.dataset.whoami ? new URL(box.dataset.whoami, window.location.href) : apiSibling(apiUrl, 'whoami')
     let timer = null
     let lastKey = ''
     let queryId = 0
+    let loggedIn = false
 
     function setHint(text) {
       hintEl.textContent = text
       descEl.hidden = !text
     }
 
+    function setLoggedIn(stuid) {
+      loggedIn = true
+      tokenEl.hidden = true
+      stuidEl.hidden = true
+      userEl.hidden = false
+      userEl.innerHTML = `<span class="oj-user-label">for</span> <span class="oj-user-id">${escapeHTML(stuid)}</span>`
+      tokenEl.value = ''
+      lastKey = 'session|' + stuid
+    }
+
+    function setLoggedOut() {
+      loggedIn = false
+      tokenEl.hidden = false
+      stuidEl.hidden = false
+      userEl.hidden = true
+      userEl.replaceChildren()
+      tokenEl.value = ''
+      stuidEl.value = ''
+      lastKey = ''
+    }
+
+    async function checkLogin() {
+      try {
+        const data = await fetchJSON(whoamiUrl, {
+          headers: { Accept: 'application/json' }
+        })
+        return extractStuid(data)
+      } catch {
+        return ''
+      }
+    }
+
+    async function login(token, stuid) {
+      const data = await fetchJSON(loginUrl, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'X-Token': token,
+          'X-Stuid': stuid
+        }
+      })
+      return extractStuid(data) || stuid
+    }
+
     function onInput() {
+      if (loggedIn) return
       clearTimeout(timer)
       const token = tokenEl.value.trim()
       const stuid = stuidEl.value.trim()
@@ -207,17 +280,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
       timer = setTimeout(() => {
         lastKey = key
-        query(token, stuid)
+        loginAndQuery(token, stuid)
       }, 400)
     }
 
-    async function query(token, stuid) {
+    async function loginAndQuery(token, stuid) {
       const id = ++queryId
-      setHint(USE_MOCK ? '正在查询（Mock 数据）…' : '正在查询…')
+      setHint('正在登录…')
       resultEl.hidden = true
 
       try {
-        const data = await fetchResult(token, stuid, apiUrl, course, moduleName)
+        const loggedStuid = await login(token, stuid)
+        if (id !== queryId) return
+
+        setLoggedIn(loggedStuid)
+        await query()
+      } catch (e) {
+        if (id !== queryId) return
+        setHint('登录失败：' + e.message)
+        resultEl.hidden = true
+      }
+    }
+
+    async function query() {
+      const id = ++queryId
+      setHint('正在查询…')
+      resultEl.hidden = true
+
+      try {
+        const data = await fetchResult(apiUrl, course, moduleName)
         if (id !== queryId) return
 
         renderResult(elements, data)
@@ -228,7 +319,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       } catch (e) {
         if (id !== queryId) return
-        setHint('查询失败：' + e.message)
+        if (e.status === 401 || e.status === 403) {
+          setLoggedOut()
+          setHint('登录已过期，请重新登录。')
+        } else {
+          setHint('查询失败：' + e.message)
+        }
         resultEl.hidden = true
       }
     }
@@ -236,9 +332,19 @@ document.addEventListener('DOMContentLoaded', () => {
     tokenEl.addEventListener('input', onInput)
     stuidEl.addEventListener('input', onInput)
 
-    if (USE_MOCK) {
-      query('mock-token', 'mock-student')
+    async function bootstrap() {
+      setHint('正在检查登录状态…')
+      const stuid = await checkLogin()
+      if (stuid) {
+        setLoggedIn(stuid)
+        await query()
+      } else {
+        setLoggedOut()
+        setHint('未登录')
+      }
     }
+
+    bootstrap()
   }
 
   document.querySelectorAll('.oj-box').forEach(initBox)
