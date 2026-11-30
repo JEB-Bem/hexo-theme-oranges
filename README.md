@@ -35,7 +35,7 @@ This theme currently has first-class support for these non-post page types:
 
 - `tags`
 - `categories`
-- `friends`
+- `links`
 - `about`
 - `presentations`
 - `tools`
@@ -117,30 +117,30 @@ If your site uses `language: zh-cn` or `language: zh-tw`, the lowercase aliases 
 </details>
 
 <details>
-  <summary><b>friends page</b> (click to show)</summary>
+  <summary><b>links page</b> (click to show)</summary>
 
-  To add `friends page`:
+  To add `links page`:
 
   ```bash
-  hexo new page friends
+  hexo new page links
   ```
 
-  Generate `friends` folder, edit the `index.md` file, make sure that `type` field is `friends`:
+  Generate `links` folder, edit the `index.md` file, make sure that `type` field is `links`:
 
   ```markdown
   ---
-  title: friends
+  title: links
   date: 2019-05-03 12:03:35
-  type: "friends"
+  type: "links"
   ---
   ```
 
   ```yml
   navbar:
     -
-      name: friends
+      name: Links
       enable: true
-      path: /friends/
+      path: /links/
   ```
 
 </details>

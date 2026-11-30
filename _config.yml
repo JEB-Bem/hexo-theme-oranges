@@ -7,7 +7,7 @@
   # navbar: 主题页面导航栏
   # catalog: 文章目录
   # prevnext: 文章末尾的上一页与下一页
-  # friends: 友链
+  # links: 友链
   # footer: 页脚信息
   # search: 文章搜索
   # colorSwitch: 深/浅配色切换
@@ -98,10 +98,10 @@ navbar:
     path: /favorites/
     key: favorites
   -
-    name: Friends
+    name: Links
     enable: true
-    path: /friends/
-    key: friends
+    path: /links/
+    key: links
   -
     name: About
     enable: true
@@ -117,7 +117,7 @@ prevnext:
   enable: true
 
 # 友链详细信息：支持多个友链
-friends:
+links:
   # name: 网站名
   # avatar: 头像地址
   # site: 地址
@@ -170,7 +170,7 @@ friends:
     description: Blogging, generally about Rust
 
 # 长期未活跃的友链
-inactive_friends:
+inactive_links:
   # name: 网站名
   # avatar: 头像地址
   # site: 地址

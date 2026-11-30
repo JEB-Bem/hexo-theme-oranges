@@ -1,5 +1,5 @@
 <!-- 文章详情页，展示文章具体内容，url形式：https://yoursite/文章标题/ -->
-<!-- 同时为「标签tag」，「朋友friend」，「分类categories」，「关于about」页面的承载页面，具体展示取决于page.type -->
+<!-- 同时为「标签tag」，「友链link」，「分类categories」，「关于about」页面的承载页面，具体展示取决于page.type -->
 
 <% if (theme.mathjax && theme.mathjax.enable){ %>
   <%- partial('_partial/mathjax') %>
@@ -8,7 +8,7 @@
 <%
   var pageTypeTitles = {
     about: __('about'),
-    friends: __('friend'),
+    links: __('links'),
     presentations: __('presentations'),
     tools: __('tools'),
     favorites: 'Favorites',
@@ -40,60 +40,60 @@
   </div>
   <% } %>
 
-  <% if (page.type === "friends") { %>
-  <!-- 朋友页 url形式：https://yoursite/friends/ -->
-  <div class="container friend-index">
-    <div class="friend-section">
-      <h2 class="friend-section-title">去更远的地方</h2>
-      <div class="friend-list">
-        <% for(let friend of theme.friends) { %>
+  <% if (page.type === "links") { %>
+  <!-- 友链页 url形式：https://yoursite/links/ -->
+  <div class="container link-index">
+    <div class="link-section">
+      <h2 class="link-section-title">去更远的地方</h2>
+      <div class="link-list">
+        <% for(let link of theme.links) { %>
           <% 
-            let friendName = friend.name || friend.nickname
-            let friendDesc = friend.description || friend.meta
-            let friendAvatar = friend.avatar
-            let friendInitial = friendName ? friendName.trim().charAt(0).toUpperCase() : "?"
+            let linkName = link.name || link.nickname
+            let linkDesc = link.description || link.meta
+            let linkAvatar = link.avatar
+            let linkInitial = linkName ? linkName.trim().charAt(0).toUpperCase() : "?"
           %>
-          <a class="friend-card" href="<%- friend.site %>" target="_blank" rel="noopener noreferrer">
-            <div class="friend-card-avatar">
-              <% if (friendAvatar) { %>
-                <img src="<%- friendAvatar %>" alt="<%- friendName %> avatar" loading="lazy">
+          <a class="link-card" href="<%- link.site %>" target="_blank" rel="noopener noreferrer">
+            <div class="link-card-avatar">
+              <% if (linkAvatar) { %>
+                <img src="<%- linkAvatar %>" alt="<%- linkName %> avatar" loading="lazy">
               <% } else { %>
-                <span class="friend-card-avatar-fallback"><%- friendInitial %></span>
+                <span class="link-card-avatar-fallback"><%- linkInitial %></span>
               <% } %>
             </div>
-            <div class="friend-card-body">
-              <div class="friend-card-name"><%- friendName %></div>
-              <% if (friendDesc) { %>
-                <p class="friend-card-desc"><%- friendDesc %></p>
+            <div class="link-card-body">
+              <div class="link-card-name"><%- linkName %></div>
+              <% if (linkDesc) { %>
+                <p class="link-card-desc"><%- linkDesc %></p>
               <% } %>
             </div>
           </a>
         <% } %>
       </div>
     </div>
-    <% if (theme.inactive_friends && theme.inactive_friends.length > 0) { %>
-      <div class="friend-section friend-section-inactive">
-        <h2 class="friend-section-title"><%= __('inactive_friends') %></h2>
-        <div class="friend-list">
-          <% for(let friend of theme.inactive_friends) { %>
+    <% if (theme.inactive_links && theme.inactive_links.length > 0) { %>
+      <div class="link-section link-section-inactive">
+        <h2 class="link-section-title"><%= __('inactive_links') %></h2>
+        <div class="link-list">
+          <% for(let link of theme.inactive_links) { %>
             <% 
-              let friendName = friend.name || friend.nickname
-              let friendDesc = friend.description || friend.meta
-              let friendAvatar = friend.avatar
-              let friendInitial = friendName ? friendName.trim().charAt(0).toUpperCase() : "?"
+              let linkName = link.name || link.nickname
+              let linkDesc = link.description || link.meta
+              let linkAvatar = link.avatar
+              let linkInitial = linkName ? linkName.trim().charAt(0).toUpperCase() : "?"
             %>
-            <a class="friend-card" href="<%- friend.site %>" target="_blank" rel="noopener noreferrer">
-              <div class="friend-card-avatar">
-                <% if (friendAvatar) { %>
-                  <img src="<%- friendAvatar %>" alt="<%- friendName %> avatar" loading="lazy">
+            <a class="link-card" href="<%- link.site %>" target="_blank" rel="noopener noreferrer">
+              <div class="link-card-avatar">
+                <% if (linkAvatar) { %>
+                  <img src="<%- linkAvatar %>" alt="<%- linkName %> avatar" loading="lazy">
                 <% } else { %>
-                  <span class="friend-card-avatar-fallback"><%- friendInitial %></span>
+                  <span class="link-card-avatar-fallback"><%- linkInitial %></span>
                 <% } %>
               </div>
-              <div class="friend-card-body">
-                <div class="friend-card-name"><%- friendName %></div>
-                <% if (friendDesc) { %>
-                  <p class="friend-card-desc"><%- friendDesc %></p>
+              <div class="link-card-body">
+                <div class="link-card-name"><%- linkName %></div>
+                <% if (linkDesc) { %>
+                  <p class="link-card-desc"><%- linkDesc %></p>
                 <% } %>
               </div>
             </a>

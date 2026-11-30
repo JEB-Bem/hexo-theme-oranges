@@ -9,7 +9,7 @@
   var pageStyles = [];
   var pageContent = page.content || '';
   var isArticlePage = !is_home() && !is_archive() && !is_tag() && !is_category() && !page.type;
-  var hasMarkdownContent = isArticlePage || page.type === 'about' || page.type === 'friends' || page.type === 'presentations';
+  var hasMarkdownContent = isArticlePage || page.type === 'about' || page.type === 'links' || page.type === 'presentations';
   var hasPostImage = isArticlePage && /<img\b/i.test(pageContent);
   var hasShikiBlock = isArticlePage && /class=["'][^"']*\bshiki\b/i.test(pageContent);
   var hasOjBox = isArticlePage && /class=["'][^"']*\boj-box\b/i.test(pageContent);
@@ -38,8 +38,8 @@
     pageStyles.push('about');
   }
 
-  if (page.type === 'friends') {
-    pageStyles.push('friends');
+  if (page.type === 'links') {
+    pageStyles.push('links');
   }
 
   if (page.type === 'tools') {
@@ -91,7 +91,7 @@
       titleText = __('tag') + ' : ' + page.tag;
     } else {
       var pageTypeTitleMap = {
-        friends: 'friend',
+        links: 'links',
         categories: 'categories',
         tags: 'tags',
         about: 'about',

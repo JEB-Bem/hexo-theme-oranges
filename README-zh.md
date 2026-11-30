@@ -39,7 +39,7 @@ theme: oranges
 
 - `tags`
 - `categories`
-- `friends`
+- `links`
 - `about`
 - `presentations`
 - `tools`
@@ -92,21 +92,21 @@ navbar:
 </details>
 
 <details>
-  <summary><b>Friends page</b> (click to show)</summary>
+  <summary><b>Links page</b> (click to show)</summary>
 
-在 hexo 博客项目根目录下执行，在`source`文件夹下生成`friends`文件夹
+在 hexo 博客项目根目录下执行，在`source`文件夹下生成`links`文件夹
 
 ```bash
-hexo new page friends
+hexo new page links
 ```
 
-接着修改`friends`文件夹下`index`为以下内容
+接着修改`links`文件夹下`index`为以下内容
 
 ```markdown
 ---
-title: friends
+title: links
 date: 2019-05-03 12:03:35
-type: "friends"
+type: "links"
 categories:
 tags:
 ---
@@ -117,9 +117,9 @@ tags:
 ```yml
 navbar:
   -
-    name: 朋友
+    name: Links
     enable: true
-    path: /friends/
+    path: /links/
 ```
 
 </details>
