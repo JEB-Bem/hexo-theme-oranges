@@ -2,11 +2,12 @@
   padding: 0 40px;
 }
 
+/* 头像 + 昵称 */
 .about-inline {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 0 40px;
+  gap: 24px;
+  padding: 10px 0 32px;
 }
 
 .about-inline a,
@@ -23,18 +24,42 @@
   height: 100px;
   max-width: none;
   margin: 0;
-  border: 2px solid var(--color-text-base);
+  border: 2px solid var(--color-about-avatar-border);
   border-radius: 50%;
+  box-shadow: var(--shadow-about-avatar);
   object-fit: cover;
   box-sizing: border-box;
   flex-shrink: 0;
   display: inline-block;
 }
 
+.about-inline .info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.about-inline .greeting {
+  color: var(--color-about-greeting);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  line-height: 1.4;
+}
+
 .about-inline .nickname {
-  font-size: 2.2rem;
-  font-weight: 600;
-  color: var(--color-text-a);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  line-height: 1.2;
+}
+
+.about-inline .nickname a,
+.markdown-body .about-inline .nickname a,
+.markdown-body .about-inline .nickname a:hover {
+  color: var(--color-about-name);
+  text-decoration: none;
+  border-bottom: none;
 }
 
 .about-inline .nickname a:hover {
@@ -50,5 +75,15 @@
 @media (max-width: 1024px) {
   .about-index .markdown-body {
     padding: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .about-inline {
+    gap: 16px;
+  }
+
+  .about-inline .nickname {
+    font-size: 28px;
   }
 }
