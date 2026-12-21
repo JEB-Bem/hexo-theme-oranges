@@ -11,7 +11,7 @@
   var isArticlePage = !is_home() && !is_archive() && !is_tag() && !is_category() && !page.type;
   var hasMarkdownContent = isArticlePage || page.type === 'about' || page.type === 'links' || page.type === 'presentations';
   var hasPostImage = isArticlePage && /<img\b/i.test(pageContent);
-  var hasShikiBlock = isArticlePage && /class=["'][^"']*\bshiki\b/i.test(pageContent);
+  var hasCopyableCode = isArticlePage && /class=["'][^"']*\b(?:shiki|ascii-art)\b/i.test(pageContent);
   var hasOjBox = isArticlePage && /class=["'][^"']*\boj-box\b/i.test(pageContent);
 
   if (Array.isArray(metaKeywords)) {
@@ -164,7 +164,7 @@
     <% } %>
     <%- js(['/js/fancybox.js']) %>
   <% } %>
-  <% if (hasShikiBlock) { %>
+  <% if (hasCopyableCode) { %>
     <%- js(['/js/shiki-copy.js']) %>
   <% } %>
   <% if (hasOjBox) { %>

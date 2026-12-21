@@ -1,6 +1,8 @@
 /* light scheme */
 :root[color-mode="light"] {
   --bg-body: #FFFFFF;
+  --content-frame-border: #DCE4ED;
+  --content-code-bg: #F7F9FC;
   --color-text-base: #666;
   --color-text-a: #666;
   --color-text-a-hover: #000000;
@@ -11,7 +13,15 @@
   --color-text-md-code: #2f4b7c;
   --code-background: #f8f8f8;
   --color-text-code: #6c6c6c;
-  --bg-text-md-code: #f1f4ff;
+  --bg-text-md-code: #F5F8FB;
+  --inline-code-fg: #365D87;
+  --inline-code-tint: 2%;
+  --inline-code-quote: #485E76;
+  --inline-code-note: #365C86;
+  --inline-code-tip: #30674F;
+  --inline-code-impo: #754871;
+  --inline-code-warn: #76582B;
+  --inline-code-caut: #864C49;
   --bg-block-md-quote: rgba(63, 112, 181, 0.08);
   --color-block-md-quote: #3f70b5;
   --color-block-md-warn: #b7791f;
@@ -49,6 +59,8 @@
 /* dark scheme */
 :root[color-mode="dark"] {
   --bg-body: #1E232D;
+  --content-frame-border: #384453;
+  --content-code-bg: #242B37;
   --color-text-base: #C1C2C5;
   --color-text-a: #C1C2C5;
   --color-text-a-hover: #FFFFFF;
@@ -59,7 +71,15 @@
   --color-text-md-code: #9ecbff;
   --code-background: #262e3d;
   --color-text-code: #ccc;
-  --bg-text-md-code: #2a3140;
+  --bg-text-md-code: #252D3A;
+  --inline-code-fg: #A9CCF2;
+  --inline-code-tint: 3%;
+  --inline-code-quote: #B7C7D9;
+  --inline-code-note: #A9CAE8;
+  --inline-code-tip: #A3D5BA;
+  --inline-code-impo: #D9B6DE;
+  --inline-code-warn: #DDC394;
+  --inline-code-caut: #E6B9B4;
   --bg-block-md-quote: transparent;
   --color-block-md-quote: #8ab5e6;
   --color-block-md-warn: rgba(224, 179, 94, 0.8);

@@ -444,10 +444,6 @@
   border: 0;
 }
 
-.markdown-body .alert-container {
-  color: --color-text-md-content;
-}
-
 .markdown-body .note .alert-title-container {
   color: var(--color-block-md-note);
 }
@@ -772,18 +768,34 @@
 }
 
 .markdown-body code {
-  display: inline-block;
-  max-width: 100%;
-  padding: 2px 6px;
-  margin: 0 3px;
-  font-size: 0.9em;
   font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
-  line-height: 1.4;
+}
+
+.markdown-body blockquote { --inline-code-fg: var(--inline-code-quote); }
+.markdown-body .alert-container.note { --inline-code-fg: var(--inline-code-note); }
+.markdown-body .alert-container.tip { --inline-code-fg: var(--inline-code-tip); }
+.markdown-body .alert-container.impo { --inline-code-fg: var(--inline-code-impo); }
+.markdown-body .alert-container.warn { --inline-code-fg: var(--inline-code-warn); }
+.markdown-body .alert-container.caut { --inline-code-fg: var(--inline-code-caut); }
+
+.markdown-body :is(blockquote, .alert-container) {
+  --bg-text-md-code: color-mix(in srgb, var(--inline-code-fg) var(--inline-code-tint), transparent);
+}
+
+.markdown-body :where(:not(pre)) > code {
+  display: inline;
+  padding: 0.12em 0.35em;
+  margin: 0;
+  font-size: 0.875em;
+  line-height: inherit;
   vertical-align: baseline;
   overflow-wrap: anywhere;
-  border-radius: 6px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border: none;
+  border-radius: 4px;
   background: var(--bg-text-md-code);
-  color: var(--color-text-md-code);
+  color: var(--inline-code-fg);
 }
 
 .markdown-body pre {
@@ -798,7 +810,6 @@
   white-space: pre;
   background: transparent;
   border: 0;
-  color: #333;
 }
 
 .markdown-body .highlight {
@@ -822,7 +833,6 @@
 
 .markdown-body pre code {
   display: inline;
-  max-width: auto;
   padding: 0;
   margin: 0;
   overflow: visible;

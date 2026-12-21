@@ -172,8 +172,11 @@ a:hover {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.markdown-body .shiki {
-  background-color: transparent !important;
+.markdown-body img,
+.markdown-body pre.shiki,
+.markdown-body pre.ascii-art {
+  border: 1px solid var(--content-frame-border);
+  border-radius: 8px;
 }
 
 .markdown-body img {
@@ -182,40 +185,68 @@ a:hover {
   max-width: 100%;
   height: auto;
   margin: 1.6rem auto;
-  border-radius: 14px;
-  border: 2px solid color-mix(in srgb, var(--color-text-base) 34%, transparent);
   background: transparent;
 }
 
-:root[color-mode="dark"] .markdown-body .shiki {
-  background-color: transparent !important;
-  color: var(--shiki-dark) !important;
+.markdown-body pre.shiki > code {
+  color: inherit;
 }
 
-:root[color-mode="dark"] .markdown-body .shiki span:not([style*="--shiki-dark:"]) {
-  color: var(--shiki-dark) !important;
+.markdown-body pre.shiki span[style*="--shiki-light-font-style:"] {
+  font-style: var(--shiki-light-font-style);
 }
 
-:root[color-mode="dark"] .markdown-body .shiki span[style*="--shiki-dark:"] {
-  color: var(--shiki-dark) !important;
+@media screen {
+  :root[color-mode="dark"] .markdown-body pre.shiki[style*="--shiki-dark:"],
+  :root[color-mode="dark"] .markdown-body pre.shiki span[style*="--shiki-dark:"] {
+    color: var(--shiki-dark) !important;
+  }
+
+  :root[color-mode="dark"] .markdown-body pre.shiki span[style*="--shiki-dark-font-style:"] {
+    font-style: var(--shiki-dark-font-style);
+  }
 }
 
 .markdown-body .shiki-block {
   position: relative;
 }
 
-.markdown-body pre.shiki {
+.markdown-body pre.shiki,
+.markdown-body pre.ascii-art {
   position: relative;
-  border-radius: 14px;
-  border: 2px solid color-mix(in srgb, var(--color-text-base) 15%, transparent);
+  /* Override Shiki's inline background, without changing token colors. */
+  background-color: var(--content-code-bg) !important;
   padding-right: 48px !important;
   overflow-x: auto;
   overflow-y: hidden;
 }
 
-.markdown-body .shiki-block.is-plain-text pre.shiki {
-  border: none;
-  line-height: 1;
+@media print {
+  .markdown-body pre.shiki,
+  .markdown-body pre.ascii-art {
+    background-color: transparent !important;
+  }
+  .markdown-body .shiki-block .shiki-copy-button {
+    display: none;
+  }
+}
+
+.markdown-body pre.ascii-art {
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  line-height: 1.5;
+  letter-spacing: 0;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.markdown-body pre.ascii-art > code {
+  font: inherit;
+  letter-spacing: inherit;
+  font-feature-settings: inherit;
+  font-variant-ligatures: inherit;
+  color: inherit;
 }
 
 .markdown-body .shiki-copy-button {
